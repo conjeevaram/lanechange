@@ -9,3 +9,6 @@ enable_testing()
 
 add_executable(test_stopping tests/test_stopping.cpp)
 add_test(NAME stopping COMMAND test_stopping)
+
+add_executable(test_idm tests/test_idm.cpp)
+add_test(NAME idm COMMAND test_idm)
