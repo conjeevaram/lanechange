@@ -6,3 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra)
 
 enable_testing()
+
+add_executable(test_stopping tests/test_stopping.cpp)
+add_test(NAME stopping COMMAND test_stopping)
