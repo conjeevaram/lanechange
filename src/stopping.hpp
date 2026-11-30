@@ -5,7 +5,7 @@
  * Phase 2 BRAKING: constant deceleration b until speed is zero
                     from v^2 = 2 b*d, braking from speed w takes w^2 / (2*b)
 
-just implementing it here in the hpp for simplicity, might add a cpp later
+ * just implementing it here in the hpp for simplicity, might add a cpp later
 */
 
 #pragma once
