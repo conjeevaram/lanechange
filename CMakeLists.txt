@@ -12,3 +12,5 @@ add_test(NAME stopping COMMAND test_stopping)
 
 add_executable(test_idm tests/test_idm.cpp)
 add_test(NAME idm COMMAND test_idm)
+
+add_executable(lanechange src/main.cpp)
