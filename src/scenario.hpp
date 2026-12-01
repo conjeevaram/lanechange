@@ -7,6 +7,7 @@
 
 #include "idm.hpp"
 #include "rng.hpp"
+#include "vehicles.hpp"
 #include "world.hpp"
 
 #include <algorithm>
@@ -14,6 +15,8 @@
 
 struct Scenario {
     IdmParams follower; // driver behind the leader
+    VehicleSpec follower_spec;
+    VehicleSpec leader_spec;
     double v_leader;    // leader cruising speed
     double t_brake;     // when the leader starts braking
     double b_hard;      // how hard the leader brakes
@@ -26,6 +29,8 @@ inline Scenario sample_scenario(Rng& rng) {
     sc.follower.a_max = uniform(rng, 1.0, 2.0);
     sc.follower.b = uniform(rng, 1.5, 3.0);
     sc.follower.s0 = 2;
+    sc.follower_spec = car;
+    sc.leader_spec = car;
     sc.v_leader = uniform(rng, 20, 28);
     sc.t_brake = uniform(rng, 2, 10);
     sc.b_hard = uniform(rng, 3, 9);
@@ -41,11 +46,9 @@ struct Result {
 inline Result run(const Scenario& sc) {
     const double dt = 0.05;
     const double t_end = 40;
-    const double len = 5;
-    const double b_max = 9;
 
-    Vehicle leader{0, sc.v_leader, len, b_max};
-    Vehicle follower{0, sc.v_leader, len, b_max};
+    Vehicle leader{0, sc.v_leader, sc.leader_spec.len, sc.leader_spec.b_max};
+    Vehicle follower{0, sc.v_leader, sc.follower_spec.len, sc.follower_spec.b_max};
 
     // start the follower at the gap it keeps when cruising at this speed
     const IdmParams& p = sc.follower;
