@@ -16,4 +16,7 @@ add_test(NAME idm COMMAND test_idm)
 add_executable(test_lateral tests/test_lateral.cpp)
 add_test(NAME lateral COMMAND test_lateral)
 
+add_executable(test_lanes tests/test_lanes.cpp)
+add_test(NAME lanes COMMAND test_lanes)
+
 add_executable(lanechange src/main.cpp)
