@@ -13,6 +13,8 @@
 #include "vehicles.hpp"
 #include "world.hpp"
 
+#include <cmath>
+
 // follower treats ego as its leader once this fraction of ego is in its lane (placeholder)
 constexpr double react_fraction = 0.5;
 
@@ -24,6 +26,7 @@ struct LaneChange {
     double leader_v = 28;
     double follower_v = 30;
     double duration = 4;
+    double rollout = 10; // extra time after the lane change, to catch late rear collisions
     double gap_ahead = 100;
     double gap_behind = 40;
     IdmParams follower{33, 1.5, 1.5, 2, 2};
@@ -44,7 +47,8 @@ inline Outcome run_lane_change(const LaneChange& lc) {
     Vehicle leader{lc.gap_ahead + lc.leader_spec.len, lc.leader_v, lc.leader_spec.len, lc.leader_spec.b_max};
     Vehicle follower{-ego.len - lc.gap_behind, lc.follower_v, lc.follower_spec.len, lc.follower_spec.b_max};
 
-    for (int i = 0; i * dt <= lc.duration; i++) {
+    const int steps = std::lround((lc.duration + lc.rollout) / dt);
+    for (int i = 0; i <= steps; i++) {
         double t = i * dt;
         double y = lat_pos(path, t);
         // x is the front bumper, so the center is 0.5 a length back
@@ -55,11 +59,12 @@ inline Outcome run_lane_change(const LaneChange& lc) {
 
         double s = gap(follower, leader);
         double dv = follower.v - leader.v;
-        if (target_lane_fraction(ego_c) >= react_fraction && gap(follower, ego) < s) {
+        // only react to ego if it is actually ahead of the follower
+        if (target_lane_fraction(ego_c) >= react_fraction && ego.x > follower.x && gap(follower, ego) < s) {
             s = gap(follower, ego);
             dv = follower.v - ego.v;
         }
-        double a_follower = idm_accel(lc.follower, follower.v, s, dv);
+        double a_follower = s <= 0 ? -follower.b_max : idm_accel(lc.follower, follower.v, s, dv);
         double a_leader = t >= lc.t_brake ? -lc.b_hard : 0;
         step(leader, a_leader, dt);
         step(follower, a_follower, dt);

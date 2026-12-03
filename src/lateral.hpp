@@ -38,7 +38,7 @@ inline double lat_acc(const LateralPath& p, double t) {
 // largest lateral accel magnitude along the path, derived analytically
 // this is used for validating against the vehicle constraints
 inline double peak_lat_acc(const LateralPath& p) {
-    return 10 / std::sqrt(3.0) * p.width / (p.duration * p.duration);
+    return 10 / std::sqrt(3.0) * std::fabs(p.width) / (p.duration * p.duration);
 }
 
 // angle between the vehicle body and the lane direction

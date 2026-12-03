@@ -56,7 +56,8 @@ inline Result run(const Scenario& sc) {
     leader.x = follower.x + s_eq + leader.len;
 
     double closest = gap(follower, leader);
-    for (int i = 0; i * dt < t_end; i++) {
+    const int steps = std::lround(t_end / dt);
+    for (int i = 0; i < steps; i++) {
         double a_leader = i * dt >= sc.t_brake ? -sc.b_hard : 0;
         double a_follower = idm_accel(p, follower.v, gap(follower, leader), follower.v - leader.v);
         step(leader, a_leader, dt);
