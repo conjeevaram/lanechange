@@ -20,3 +20,9 @@ add_executable(test_lanes tests/test_lanes.cpp)
 add_test(NAME lanes COMMAND test_lanes)
 
 add_executable(lanechange src/main.cpp)
+
+add_executable(test_lane_scenario tests/test_lane_scenario.cpp)
+add_test(NAME lane_scenario COMMAND test_lane_scenario)
+
+add_executable(test_rules tests/test_rules.cpp)
+add_test(NAME rules COMMAND test_rules)
