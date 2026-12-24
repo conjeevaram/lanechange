@@ -18,6 +18,5 @@ inline LaneChange sample_lane_change(Rng& rng) {
     lc.follower.b = uniform(rng, 1.5, 3);
     lc.t_brake = uniform(rng, 0, 8);
     lc.b_hard = uniform(rng, 3, 9);
-    lc.rollout = 0;
     return lc;
 }

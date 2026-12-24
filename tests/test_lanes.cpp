@@ -1,4 +1,4 @@
-// SAT on cases worked out by hand, then four lane changes with known oitcomes
+// SAT on cases worked out by hand, then five lane changes with known oitcomes
 #include "../src/lane_change.hpp"
 
 #include <cmath>
@@ -64,6 +64,16 @@ int main() {
     o = run_lane_change(lc);
     if (o.hit_leader || o.hit_follower) {
         std::puts("FAIL follower should have braked in time");
+        return 1;
+    }
+
+    // ego has to brake for a slow leader once the lane change is over, holding speed would hit it a second later
+    lc = LaneChange();
+    lc.gap_ahead = 40;
+    lc.leader_v = 20;
+    o = run_lane_change(lc);
+    if (o.hit_leader) {
+        std::puts("FAIL ego should brake for the leader after the lane change");
         return 1;
     }
 

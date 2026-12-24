@@ -1,7 +1,7 @@
 /*
  * lane change into a gap, simulated from when ego starts moving sideways
- * ego holds speed (for now) and follows the quintic from lateral.hpp. the target lane has a leader ahead
- * and an idm follower behind, who reacts to ego once it has reached some threshold into the target lane
+ * ego follows the quintic from lateral.hpp at constant speed, then follows the leader with idm once the lane change is over
+ * the target lane has a leader ahead and an idm follower behind, who reacts to ego once it has reached some threshold into the target lane
  * collisions are 2d rectangle overlaps, so lateral motion can cause collision, not just longitudinal gaps
 */
 
@@ -26,10 +26,11 @@ struct LaneChange {
     double leader_v = 28;
     double follower_v = 30;
     double duration = 4;
-    double rollout = 10; // extra time after the lane change, to catch late rear collisions
+    double rollout = 10; // extra time after the lane change, to catch late collisions
     double gap_ahead = 100;
     double gap_behind = 40;
     IdmParams follower{33, 1.5, 1.5, 2, 2};
+    IdmParams ego_idm{33, 1.5, 1.5, 2, 2}; // how ego follows the leader once the lane change is over
     double t_brake = 1e9; // when the leader starts braking, default is that it doesnt
     double b_hard = 5;
 };
@@ -68,7 +69,13 @@ inline Outcome run_lane_change(const LaneChange& lc) {
         double a_leader = t >= lc.t_brake ? -lc.b_hard : 0;
         step(leader, a_leader, dt);
         step(follower, a_follower, dt);
-        step(ego, 0, dt);
+        // ego holds speed during the lane change, then follows the leader unless it has already passed it
+        double a_ego = 0;
+        if (t >= lc.duration && leader.x > ego.x) {
+            double s_ego = gap(ego, leader);
+            a_ego = s_ego <= 0 ? -ego.b_max : idm_accel(lc.ego_idm, ego.v, s_ego, ego.v - leader.v);
+        }
+        step(ego, a_ego, dt);
     }
     return {false, false};
 }
