@@ -1,21 +1,16 @@
 /*
- * rules decide before the lane change starts whether to go or wait. they only see speeds and the two
+ * the gap check decides before the lane change starts whether to go or wait. it only sees speeds and the two
  * gaps, not when the leader will brake or how the follower drives
  *
  * go if both gaps cover the worst case from gap.hpp: the car in front brakes at b_worst, the car
  * behind reacts after tau and then brakes at b_react. in the front check ego is the one reacting,
  * in the rear check the follower is
- *
- * R0 lets ego react after tau. R1 knows ego holds speed until the lane change is over, so ego
- * cannot start braking before then
 */
 
 #pragma once
 
 #include "gap.hpp"
 #include "lane_scenario.hpp"
-
-#include <algorithm>
 
 // all placeholders
 struct Assumptions {
@@ -25,15 +20,8 @@ struct Assumptions {
     double margin = 1;   // extra bumper gap
 };
 
-inline bool r0_go(const LaneChange& lc, const Assumptions& r = Assumptions{}) {
+inline bool gap_check(const LaneChange& lc, const Assumptions& r = Assumptions{}) {
     bool front = lc.gap_ahead >= min_gap(lc.ego_v, 0, r.tau, r.b_react, lc.leader_v, r.b_worst, r.margin);
-    bool rear = lc.gap_behind >= min_gap(lc.follower_v, 0, r.tau, r.b_react, lc.ego_v, r.b_worst, r.margin);
-    return front && rear;
-}
-
-inline bool r1_go(const LaneChange& lc, const Assumptions& r = Assumptions{}) {
-    double tau_ego = std::max(r.tau, lc.duration);
-    bool front = lc.gap_ahead >= min_gap(lc.ego_v, 0, tau_ego, r.b_react, lc.leader_v, r.b_worst, r.margin);
     bool rear = lc.gap_behind >= min_gap(lc.follower_v, 0, r.tau, r.b_react, lc.ego_v, r.b_worst, r.margin);
     return front && rear;
 }

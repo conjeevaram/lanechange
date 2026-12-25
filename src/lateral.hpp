@@ -43,6 +43,7 @@ inline double peak_lat_acc(const LateralPath& p) {
 
 // angle between the vehicle body and the lane direction
 inline double heading(const LateralPath& p, double v, double t) {
+    if (v < 1) return 0; // near zero speed any lateral velocity makes atan2 turn ego sideways
     return std::atan2(lat_vel(p, t), v);
 }
 
