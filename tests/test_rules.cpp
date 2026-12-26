@@ -29,7 +29,7 @@ int main() {
     Assumptions r;
     lc = LaneChange();
     lc.gap_behind = 1000;
-    double need = min_gap(lc.ego_v, 0, r.tau, r.b_react, lc.leader_v, r.b_worst, r.margin);
+    double need = min_gap(lc.ego_v, 0, r.tau, r.b_react, lc.leader_v, r.b_leader, r.margin);
     lc.gap_ahead = need + 0.01;
     bool over = gap_check(lc);
     lc.gap_ahead = need - 0.01;
@@ -57,13 +57,13 @@ int main() {
     int accepted = 0;
     for (int seed = 0; seed < 20000; seed++) {
         Rng rng(seed);
-        lc = sample_lane_change(rng);
+        lc = sample_lane_change(rng, classes[seed % 3].spec);
         lc.t_brake = 0;
-        lc.b_hard = r.b_worst;
+        lc.b_hard = r.b_leader;
         if (!gap_check(lc, r)) continue;
         accepted++;
         Outcome o = run_lane_change(lc);
-        if (o.hit_leader || o.hit_follower) {
+        if (o.crashed()) {
             std::printf("FAIL seed %d: accepted a lane change that crashed\n", seed);
             return 1;
         }

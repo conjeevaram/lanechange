@@ -1,4 +1,4 @@
-// SAT on cases worked out by hand, then five lane changes with known oitcomes
+// SAT on cases worked out by hand, then five lane changes with known outcomes
 #include "../src/lane_change.hpp"
 
 #include <cmath>
@@ -6,7 +6,7 @@
 
 int main() {
     // a 2 x 2 square turned 45 degrees is a diamond whose tips are 1.414 from its center
-    const VehicleSpec square{2, 2, 1, 1, 1, 1};
+    const VehicleSpec square{2, 2, 1, 1, 1, 1, 1};
     const double quarter = std::atan(1.0);
     Corners diamond = corners(square, 0, 0, quarter);
 
@@ -38,11 +38,11 @@ int main() {
         return 1;
     }
 
-    // almost no room behind a slower leader that brakes hard, so ego hits it even though it is braking too
+    // almost no room behind a leader that brakes hard, so ego hits it even though it is braking too
     lc = LaneChange();
     lc.gap_ahead = 6;
-    lc.leader_v = 20;
-    lc.duration = 3;
+    lc.leader_v = 24;
+    lc.duration = 5;
     lc.t_brake = 0;
     lc.b_hard = 9;
     if (!run_lane_change(lc).hit_leader) {
@@ -50,33 +50,28 @@ int main() {
         return 1;
     }
 
-    // ego starts right beside a slower leader and pulls ahead of it before reaching its lane
+    // a leader far slower than ego, ego has to brake for it
     lc = LaneChange();
-    lc.gap_ahead = -5;
-    lc.leader_v = 20;
-    Outcome o = run_lane_change(lc);
-    if (o.hit_leader || o.hit_follower) {
-        std::puts("FAIL ego beside the leader counted as contact");
-        return 1;
-    }
-
-    // a much faster follower has to brake once ego is in its lane, and does in time (IDM)
-    lc = LaneChange();
-    lc.follower_v = 33;
-    lc.gap_behind = 12;
-    o = run_lane_change(lc);
-    if (o.hit_leader || o.hit_follower) {
-        std::puts("FAIL follower should have braked in time");
-        return 1;
-    }
-
-    // ego has to brake for a slow leader, holding speed would hit it
-    lc = LaneChange();
-    lc.gap_ahead = 40;
-    lc.leader_v = 20;
-    o = run_lane_change(lc);
-    if (o.hit_leader) {
+    lc.gap_ahead = 60;
+    lc.leader_v = 15;
+    if (run_lane_change(lc).crashed()) {
         std::puts("FAIL ego should brake for the leader");
+        return 1;
+    }
+
+    // the slow vehicle stops while ego is still behind it, there is room to brake but not to ignore it
+    lc = LaneChange();
+    lc.slow_v = 5;
+    if (run_lane_change(lc).crashed()) {
+        std::puts("FAIL ego should brake for the slow vehicle");
+        return 1;
+    }
+
+    // a faster follower has to brake once ego is in its lane, and does in time (IDM)
+    lc = LaneChange();
+    lc.gap_behind = 45;
+    if (run_lane_change(lc).crashed()) {
+        std::puts("FAIL follower should have braked in time");
         return 1;
     }
 

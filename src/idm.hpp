@@ -13,6 +13,8 @@
 
 #pragma once
 
+#include "vehicles.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -23,6 +25,9 @@ struct IdmParams {
     double b;      // comfortable braking
     double s0;     // min standstill gap
 };
+
+// how ego follows. the driver is the same for every class, how fast it speeds up isnt
+inline IdmParams ego_idm(const VehicleSpec& spec) { return {30, 1.5, spec.a_max, 2, 2}; }
 
 // v: current agent speed, s: bumper gap to leader, dv: closing speed (agent speed - leader speed)
 inline double idm_accel(const IdmParams& p, double v, double s, double dv) {
